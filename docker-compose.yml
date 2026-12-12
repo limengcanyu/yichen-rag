@@ -1,0 +1,70 @@
+# yichen-rag 本地编排
+#
+# 日常开发：只起基础设施，应用在 IDE 里跑
+#   docker compose up -d
+# 全栈（含应用镜像）：
+#   docker compose --profile full up -d --build
+#
+# 端口仅绑定 127.0.0.1，避免暴露到局域网。
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rag}
+      POSTGRES_USER: ${POSTGRES_USER:-rag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rag}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rag} -d ${POSTGRES_DB:-rag}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    command: rustfs
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-yichen}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-yichenrag2026}
+      RUSTFS_VOLUMES: /data
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:29000:9000"
+      - "127.0.0.1:29001:9001"
+    volumes:
+      - objects:/data
+
+  app:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-rag}
+      DB_USERNAME: ${POSTGRES_USER:-rag}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-rag}
+      APP_PORT: 8080
+      TZ: Asia/Shanghai
+      S3_ENDPOINT: http://rustfs:9000
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-yichen}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-yichenrag2026}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8090}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rustfs:
+        condition: service_started
+
+volumes:
+  pgdata:
+  objects:
