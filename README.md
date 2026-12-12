@@ -1,5 +1,7 @@
 # 易宸 RAG · YiChen RAG
 
+[![CI](https://github.com/limengcanyu/yichen-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/limengcanyu/yichen-rag/actions/workflows/ci.yml)
+
 Java 原生的开源企业级 RAG 系统：文档入得去、答案找得准、引用说得清、单机部署得起。
 
 ## 快速开始
@@ -20,7 +22,7 @@ docker compose --profile full up -d --build
 
 ## 当前状态
 
-v0.1 开发中，已完成 F01 工程骨架。功能进度见 `docs/features/README.md`。
+v0.1 开发中。F01 工程骨架已完成验收（`./mvnw verify` 20 个测试全绿，CI 通过），下一个功能 F02 配置与密钥管理。功能进度见 `docs/features/README.md`。
 
 ## 文档
 
