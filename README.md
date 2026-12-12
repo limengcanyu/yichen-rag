@@ -7,13 +7,21 @@ Java 原生的开源企业级 RAG 系统：文档入得去、答案找得准、�
 ## 快速开始
 
 ```bash
-docker compose up -d              # postgres(18 + pgvector) + rustfs
-./mvnw -q verify                  # 编译 + 单测 + 集成测试（需要 Docker）
-./mvnw spring-boot:run -pl rag-server
-curl localhost:8090/actuator/health
+scripts/dev.sh up        # 起 postgres(18 + pgvector) + rustfs，等健康检查通过
+scripts/dev.sh app       # 本地起 rag-server，就绪后返回
+scripts/dev.sh status    # 容器状态 / 应用健康 / pgvector 版本
+scripts/dev.sh logs app  # 跟随日志
+scripts/dev.sh down      # 停应用与容器，保留数据卷
+scripts/dev.sh reset     # 删容器与数据卷（需输入 yes）
 ```
 
-全栈容器：
+测试：
+
+```bash
+./mvnw -q verify         # 编译 + 单测 + 集成测试（集成测试用 Testcontainers 自起临时库）
+```
+
+全栈容器（应用也进容器）：
 
 ```bash
 cp .env.example .env

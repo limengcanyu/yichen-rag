@@ -63,13 +63,19 @@ AI 不替用户做未确认的产品决策；发现规划冲突时先停下来�
 ## 7. 常用命令
 
 ```bash
-./mvnw -q verify                 # 编译 + 单测 + 集成测试
-docker compose up -d             # 起 postgres / rustfs / app
-docker compose logs -f app       # 看日志
+scripts/dev.sh up                # 起 postgres + rustfs（等健康检查）
+scripts/dev.sh app               # 本地起 rag-server（就绪才返回）
+scripts/dev.sh status            # 容器 / 应用 / pgvector 版本
+scripts/dev.sh logs [svc]        # 跟随日志
+scripts/dev.sh down              # 停应用与容器，保留数据卷
+scripts/dev.sh reset             # 删数据卷（需输入 yes）
+
+./mvnw -q verify                 # 编译 + 单测 + 集成测试（Testcontainers 自起库）
 ./mvnw -pl rag-eval exec:java    # 跑离线评测（F10 后可用）
 ```
 
-> Maven 尚未安装，F01 会引入 Wrapper；在此之前用 `brew install maven` 或 wrapper 脚本。
+- 统一用 `./mvnw`，本机不装系统 Maven。
+- 应用宿主端口 8090（8080 被其他项目占用），由 `.env` 的 `APP_PORT` 控制。
 
 ## 8. 已知环境坑
 
